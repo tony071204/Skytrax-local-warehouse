@@ -69,11 +69,11 @@ jobs:
         if: steps.base.outputs.found == 'true'
         working-directory: skytrax
         run: >
-          dbt build --target dev
+          dbt build --target ci
           --select state:modified+
           --defer --state ../base_dbt_artifacts/
 
       - name: Full build (fallback only)
         if: steps.base.outputs.found != 'true'
         working-directory: skytrax
-        run: dbt build --target dev
+        run: dbt build --target ci

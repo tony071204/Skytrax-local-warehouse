@@ -40,7 +40,7 @@ jobs:
 
       - name: Build everything
         working-directory: skytrax
-        run: dbt build --target dev
+        run: dbt build --target ci
 
       - name: Stage artifacts
         run: |

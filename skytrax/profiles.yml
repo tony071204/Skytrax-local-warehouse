@@ -5,6 +5,14 @@ skytrax:
       path: ../database/dev.duckdb
       threads: 1
 
+    # CI and CD on GitHub Actions only. Same DuckDB file name as dev, because
+    # scripts/ingest_raw.py writes there, but on the runner it is a temporary
+    # copy that is thrown away after the job. Never used on a laptop.
+    ci:
+      type: duckdb
+      path: ../database/dev.duckdb
+      threads: 4
+
     prod:
       type: duckdb
       path: prod.duckdb
