@@ -31,6 +31,11 @@ jobs:
       - name: Install the pinned dbt
         run: pip install -r requirements.txt
 
+      # The ingest tests build tiny CSVs in a temp folder, so they need no raw data.
+      # A failing assertion fails the check before dbt starts.
+      - name: Run pytest
+        run: pytest
+
       # cd-dbt.yml uploads manifest.json and dev.duckdb after every push to main.
       # Before the first successful run there is nothing to compare with, so
       # the job loads the raw data itself and builds the whole project once.
