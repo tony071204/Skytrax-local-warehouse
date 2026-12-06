@@ -1,0 +1,57 @@
+# cd-dbt. Push to main.
+# Build the whole project and save the two files the next pull request needs:
+#   manifest.json   what main looks like (state:modified compares against it)
+#   dev.duckdb      what main built   (--defer reads unchanged models from it)
+#
+# This file must not run on a pull request. That is ci-dbt.yml.
+
+name: cd-dbt
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: cd-dbt-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  dbt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install the pinned dbt
+        run: pip install -r requirements.txt
+
+      - name: Unzip the raw CSVs
+        run: |
+          mkdir -p data
+          for f in data_gz/*.csv.gz; do gunzip -c "$f" > "data/$(basename "${f%.gz}")"; done
+
+      - name: Load the raw tables into DuckDB
+        run: python scripts/ingest_raw.py
+
+      - name: Build everything
+        working-directory: skytrax
+        run: dbt build --target dev
+
+      - name: Stage artifacts
+        run: |
+          mkdir -p dbt_artifacts
+          cp skytrax/target/manifest.json dbt_artifacts/manifest.json
+          cp database/dev.duckdb dbt_artifacts/dev.duckdb
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: dbt-artifacts
+          path: dbt_artifacts/
+          if-no-files-found: error
+          retention-days: 30
