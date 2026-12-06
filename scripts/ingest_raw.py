@@ -26,21 +26,31 @@ CSV_FILES = [
 
 
 def main(data_dir: Path = DATA_DIR, db_path: Path = DB_PATH) -> None:
+    # Check every input first: a missing CSV must stop the run before any table is touched.
+    paths = [data_dir / csv for csv in CSV_FILES]
+    missing = [str(path) for path in paths if not path.exists()]
+    if missing:
+        raise FileNotFoundError("Missing CSV: " + ", ".join(missing))
+
     con = duckdb.connect(str(db_path))
     try:
         print(f"Ingesting into {db_path}")
-        for csv in CSV_FILES:
-            path = data_dir / csv
-            if not path.exists():
-                raise FileNotFoundError(f"Missing CSV: {path}")
-            table = f"raw_{path.stem}"  # airlines.csv -> raw_airlines
-            con.execute(
-                f"CREATE OR REPLACE TABLE {table} AS "
-                f"SELECT * FROM read_csv_auto(?, sample_size=-1)",
-                [str(path)],
-            )
-            n = con.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
-            print(f"  {table}: {n} rows")
+        # One transaction for all six tables: they are refreshed together or not at all.
+        con.execute("BEGIN TRANSACTION")
+        try:
+            for path in paths:
+                table = f"raw_{path.stem}"  # airlines.csv -> raw_airlines
+                con.execute(
+                    f"CREATE OR REPLACE TABLE {table} AS "
+                    f"SELECT * FROM read_csv_auto(?, sample_size=-1)",
+                    [str(path)],
+                )
+                n = con.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+                print(f"  {table}: {n} rows")
+            con.execute("COMMIT")
+        except Exception:
+            con.execute("ROLLBACK")
+            raise
     finally:
         con.close()
     print("Done.")
