@@ -1,0 +1,156 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+/* =============================================================================================
+   Skytrax dashboard stylesheet.
+   Sections: 1 page  2 sidebar  3 header  4 recommendation  5 section labels  6 cards
+             7 KPI cards  8 legend  9 popup  10 responsive
+   ============================================================================================= */
+
+:root {
+  --navy: #01295C; --blue: #075AAA; --red: #EB2226;
+  --ink: #111827; --ink-strong: #0B1F44; --ink-2: #374151; --muted: #6B7280;
+  --line: #E8EAED; --card: #FFFFFF;
+  --bad-bg: #FCEBEB; --bad-tx: #A32D2D; --info-bg: #E8F0FA;
+}
+
+/* ---------- 1 page ---------- */
+/* Inter everywhere except Streamlit's icon glyphs (they are a font too, and would print as words) */
+html, body, .stApp, .stApp *:not([data-testid="stIconMaterial"]) { font-family: 'Inter', 'Segoe UI', Arial, sans-serif; }
+.stApp {
+  background:
+    radial-gradient(1100px 520px at 85% -8%, rgba(46, 125, 225, .55), transparent 70%),
+    linear-gradient(160deg, #0A2347 0%, #0F3977 50%, #16509F 100%);
+  background-attachment: fixed;
+}
+/* keep Streamlit's top bar (it holds the button that opens the sidebar) but make it invisible */
+header[data-testid="stHeader"] { background: transparent; }
+[data-testid="stToolbar"], [data-testid="stDecoration"], footer { display: none; }
+[data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"] { color: #fff; }
+.block-container { max-width: none; padding: 0 28px 32px; }
+[data-testid="stVerticalBlock"] { gap: 14px; }
+
+/* ---------- 2 sidebar ---------- */
+section[data-testid="stSidebar"] {
+  background: rgba(4, 20, 48, .92);
+  border-right: 1px solid rgba(255, 255, 255, .12);
+}
+/* narrow filter bar (Streamlit's default is 336px), so the cards get the width */
+section[data-testid="stSidebar"][data-collapsed="false"] { width: 264px !important; min-width: 264px !important; max-width: 264px !important; }
+section[data-testid="stSidebar"] * { color: #DCE8F8; }
+section[data-testid="stSidebar"] [data-testid="stSidebarHeader"] { padding-bottom: 0; }
+section[data-testid="stSidebar"] .block-container, section[data-testid="stSidebarUserContent"] { padding: 4px 8px 24px; }
+.side-brand { display: flex; align-items: center; gap: 12px; padding: 4px 0 6px; }
+.side-brand svg { width: 42px; height: 42px; flex: none; }
+.side-brand .slogan { font-size: 12px; font-weight: 600; letter-spacing: .5px; color: #B0BCD4; }
+.side-title { font-size: 12px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; color: #fff; }
+.side-label, section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p {
+  font-size: 11.5px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #9FB3D1;
+}
+/* "Airline groups" note */
+section[data-testid="stSidebar"] [data-testid="stExpander"] { border: 0; border-bottom: 1px solid rgba(255, 255, 255, .14); border-radius: 0; background: transparent; }
+section[data-testid="stSidebar"] [data-testid="stExpander"] summary { padding: 6px 0 12px; }
+section[data-testid="stSidebar"] [data-testid="stExpander"] summary p {
+  font-size: 11.5px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #9FB3D1;
+}
+.gi { display: grid; grid-template-columns: 12px 1fr; gap: 2px 10px; margin: 0 0 14px; font-size: 13px; line-height: 1.4; }
+.gi i { width: 12px; height: 12px; border-radius: 3px; margin-top: 3px; }
+.gi b { font-weight: 700; color: #fff; }
+.gi span { grid-column: 2; color: #B0BCD4; font-size: 12.5px; }
+/* filter pills */
+/* Cabin (pick one) and Traveller type (pick several) are different Streamlit widgets with different
+   attributes, so both are styled through the attributes they share: data-variant and data-selected. */
+section[data-testid="stSidebar"] button[data-variant="pills"] {
+  border-radius: 999px; padding: 2px 10px; min-height: 0; font-size: 12px; font-weight: 600;
+  background: rgba(255, 255, 255, .06) !important; border: 1px solid rgba(255, 255, 255, .22) !important;
+}
+section[data-testid="stSidebar"] button[data-variant="pills"],
+section[data-testid="stSidebar"] button[data-variant="pills"] * { color: #DCE8F8 !important; }
+section[data-testid="stSidebar"] button[data-variant="pills"]:hover { background: rgba(255, 255, 255, .16) !important; }
+section[data-testid="stSidebar"] button[data-variant="pills"][data-selected="true"] { background: #FFFFFF !important; border-color: #FFFFFF !important; }
+section[data-testid="stSidebar"] button[data-variant="pills"][data-selected="true"],
+section[data-testid="stSidebar"] button[data-variant="pills"][data-selected="true"] * { color: var(--navy) !important; }
+/* year boxes */
+section[data-testid="stSidebar"] [data-baseweb="select"] > div {
+  background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .22); border-radius: 10px;
+}
+/* reset link */
+.st-key-reset_filters { display: flex; justify-content: flex-end; }
+section[data-testid="stSidebar"] button[data-testid="stBaseButton-tertiary"] { color: #8DB8F0; }
+section[data-testid="stSidebar"] button[data-testid="stBaseButton-tertiary"]:hover { color: #fff; }
+
+/* ---------- 3 header ---------- */
+.app-header { padding: 14px 0 12px; border-bottom: 3px solid var(--red); margin-bottom: 8px; text-align: center; }
+.app-header h1 { font-size: 22px; font-weight: 800; letter-spacing: .2px; line-height: 1.15; color: #fff; padding: 0; margin: 0; }
+
+/* ---------- 4 recommendation panel ---------- */
+.reco { background: var(--card); border-radius: 12px; padding: 18px 22px 14px; box-shadow: 0 1px 3px rgba(16, 24, 40, .06); }
+.reco h4 { font-size: 17px; font-weight: 800; color: var(--ink-strong); margin: 0 0 4px; padding: 0; }
+.recs { list-style: none; margin: 0; padding: 0; }
+.recs li { display: grid; grid-template-columns: 78px 1fr; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); align-items: start; }
+.recs li:first-child { border-top: 0; }
+.tag { text-align: center; font-size: 11px; font-weight: 800; letter-spacing: .9px; text-transform: uppercase; border-radius: 6px; padding: 5px 0; color: #fff; }
+.tag.fund { background: var(--blue); } .tag.keep { background: #1A7F5A; } .tag.hold { background: #B7791F; } .tag.reopen { background: #6B7280; }
+.recs h5 { font-size: 15px; font-weight: 700; color: var(--ink-strong); line-height: 1.4; margin: 0; padding: 0; }
+.recs p { font-size: 13.5px; color: var(--ink-2); margin: 1px 0 0; }
+.next { margin: 6px 0 4px; background: #F4F7FB; border-radius: 8px; padding: 12px 14px; font-size: 14px; line-height: 1.5; color: #1F2937; }
+.next b { color: var(--ink-strong); }
+
+/* ---------- 5 section labels ---------- */
+.section-label { font-size: 13px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: #DCE8F8; margin: 18px 0 -2px; }
+
+/* ---------- 6 cards ---------- */
+div[class*="st-key-card-"], div[class*="st-key-kpi-"] {
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, .06); gap: 0;
+}
+div[class*="st-key-card-"] { padding: 16px 18px 8px; }
+.card-title { font-size: 17px; font-weight: 700; color: var(--ink-strong); line-height: 1.3; margin: 0; padding: 0; }
+.empty-note { padding: 40px 14px 46px; text-align: center; font-size: 14px; color: var(--ink-2); line-height: 1.5; }
+.empty-note b { color: var(--ink-strong); }
+
+/* ---------- 7 KPI cards ---------- */
+/* Every KPI card is built from the same four blocks with fixed heights (title, value, chip row, area chart),
+   so titles, numbers and chips sit on the same line across the row whatever the titles wrap to. */
+div[class*="st-key-kpi-"] { padding: 16px 18px 6px; gap: 6px; height: 304px; }
+.kpi-head { height: 144px; }
+.kpi-top { display: flex; align-items: flex-start; gap: 12px; height: 92px; }
+.kpi-chip-row { height: 28px; display: flex; align-items: center; }
+/* the popup button of the first card is a Streamlit element of its own: take it out of the card's flow and
+   lay it over that card's empty chip row (16px padding + 144px head), so the card has exactly the same
+   layout as the other three */
+.st-key-kpi-rate { position: relative; }
+.st-key-open_service_ratings { position: absolute; left: 18px; top: 160px; height: 28px; width: auto; margin: 0; display: flex; align-items: center; z-index: 2; }
+.kpi-icon {
+  width: 42px; height: 42px; border-radius: 10px; flex: none;
+  display: inline-flex; align-items: center; justify-content: center; background: var(--info-bg); color: var(--blue);
+}
+.kpi-icon.neg { background: var(--bad-bg); color: var(--bad-tx); }
+.kpi-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.kpi-title { font-size: 16px; font-weight: 700; color: var(--ink-strong); line-height: 1.2; }
+.kpi-sub { font-size: 12px; color: #4B5563; line-height: 1.2; margin-top: 2px; }
+.kpi-value { font-size: 38px; font-weight: 800; color: var(--ink); line-height: 52px; height: 52px; letter-spacing: -1px; margin: 0; }
+.chip { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #EEF1F5; color: var(--ink-2); }
+.chip.neg { background: var(--bad-bg); color: var(--bad-tx); }
+.chip.hidden { visibility: hidden; }
+/* the first KPI card opens a popup: a Streamlit button dressed as a chip */
+.st-key-open_service_ratings button {
+  min-height: 0; height: auto; padding: 3px 11px; border: 0; border-radius: 999px;
+  background: var(--info-bg); color: var(--blue); font-size: 12px; font-weight: 600;
+}
+.st-key-open_service_ratings button:hover { background: #D5E4F7; color: var(--blue); }
+.st-key-open_service_ratings button p { font-size: 12px; font-weight: 600; }
+
+/* ---------- 8 legend ---------- */
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; min-height: 26px; font-size: 12px; color: var(--ink-2); margin: 4px 0 2px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 4px; border-radius: 2px; display: inline-block; }
+.legend .ring { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink-2); display: inline-block; }
+.legend .ring.solid { background: var(--ink-2); }
+
+/* ---------- 9 popup ---------- */
+div[data-testid="stDialog"] div[role="dialog"] { border-top: 3px solid var(--blue); border-radius: 12px; }
+
+/* ---------- 10 responsive ---------- */
+@media (max-width: 900px) {
+  .block-container { padding: 0 14px 24px; }
+}
