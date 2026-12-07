@@ -66,7 +66,8 @@ city_labelled as (
     select
         *,
         case
-            when regexp_matches(city_clean, '^[A-Za-z]{3}$') then 'airport_code'        -- "LHR"
+            -- "LHR" is a code, but "Leh" is a real city that only looks like one (LEH = Le Havre), so it stays a city
+            when regexp_matches(city_clean, '^[A-Za-z]{3}$') and lower(city_clean) not in ('leh') then 'airport_code'
             when matched_country is not null then 'country'                             -- "Germany"
             -- "Raleigh/Durham" has a "/" but is real
             when matched_city is not null then 'city'
