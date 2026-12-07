@@ -61,14 +61,14 @@ models:
               arguments:
                 values: [Full-service, Low-cost, Unknown]
       - name: region
-        description: "Home region; 'Unknown' when the airline is not in the seed."
+        description: "Home region: Europe, Middle East or Asia; 'Unknown' when the airline is not in the seed."
         tests:
           - not_null
           - accepted_values:
               arguments:
                 values: [Europe, Middle East, Asia, Unknown]
       - name: peer_group
-        description: "Benchmark group; airlines with the same label are compared with each other."
+        description: "Benchmark group: European full-service, Global premium or 'Unknown'. Airlines with the same label are compared with each other."
         tests:
           - not_null
           - accepted_values:
@@ -84,7 +84,7 @@ models:
           - unique
           - not_null
       - name: cabin_name
-        description: "Cabin name as cleaned in int. 'Unknown' when the reviewer gave none."
+        description: "Cabin name as cleaned in int: Economy Class, Premium Economy, World Traveller Plus, Business Class or First Class. 'Unknown' when the reviewer gave none."
         tests:
           - unique
           - not_null
@@ -108,7 +108,8 @@ models:
           - not_null
       - name: traveller_type
         description: >
-          Traveller type as cleaned in int. 'Leisure' appears only in seat reviews;
+          Traveller type as cleaned in int: Business, Solo Leisure, Couple Leisure,
+          Family Leisure, Leisure or Unknown. 'Leisure' appears only in seat reviews;
           lounge reviews only have Business or Unknown.
         tests:
           - unique

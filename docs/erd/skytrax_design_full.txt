@@ -17,18 +17,18 @@ airline_key INTEGER PK
 airline_id BIGINT
 airline_name VARCHAR
 service_model VARCHAR
-region VARCHAR # Europe, Asia, Middle East, Unknown. From the airline_attributes seed
-peer_group VARCHAR # European full-service, Global premium, Unknown. From the airline_attributes seed
+region VARCHAR
+peer_group VARCHAR
 
 dim_cabin
 ---------
 cabin_key INTEGER PK
-cabin_name VARCHAR # Economy Class, Premium Economy, World Traveller Plus, Business Class, First Class, Unknown
+cabin_name VARCHAR
 
 dim_traveller_type
 ------------------
 traveller_type_key INTEGER PK
-traveller_type VARCHAR # Business, Solo Leisure, Couple Leisure, Family Leisure, Leisure (seat only), Unknown. Lounge: only Business or Unknown
+traveller_type VARCHAR
 
 dim_country
 -----------
