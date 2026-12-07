@@ -1,12 +1,14 @@
 -- Delete airline with name "Read more"
 with valid_airlines as (
-    select airline_id from {{ ref('stg__airlines') }}),
+    select airline_id from {{ ref('stg__airlines') }}
+),
 
 reviews_of_valid_airlines as (
     select raw_reviews.*
     from {{ source('raw', 'raw_seat_reviews') }} as raw_reviews
-    join valid_airlines
-        on raw_reviews.airline_id = valid_airlines.airline_id),
+    inner join valid_airlines
+        on raw_reviews.airline_id = valid_airlines.airline_id
+),
 
 -- Clean the values inside each row
 seat_reviews_with_cleaned_values as (
@@ -36,7 +38,8 @@ seat_reviews_with_cleaned_values as (
         seat_privacy,
         recommended,
         review
-    from reviews_of_valid_airlines),
+    from reviews_of_valid_airlines
+),
 
 -- Delete duplicate reviews
 seat_reviews_unique as (

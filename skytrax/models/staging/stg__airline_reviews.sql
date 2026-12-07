@@ -3,17 +3,20 @@ with airline_reviews_with_fixed_airline as (
     select
         * exclude (airline_id),
         case when review_id = 26647 then 547 else airline_id end as airline_id
-    from {{ source('raw', 'raw_airline_reviews') }}),
+    from {{ source('raw', 'raw_airline_reviews') }}
+),
 
 -- Delete airline with name "Read more"
 valid_airlines as (
-    select airline_id from {{ ref('stg__airlines') }}),
+    select airline_id from {{ ref('stg__airlines') }}
+),
 
 reviews_of_valid_airlines as (
     select reviews.*
     from airline_reviews_with_fixed_airline as reviews
-    join valid_airlines
-        on reviews.airline_id = valid_airlines.airline_id),
+    inner join valid_airlines
+        on reviews.airline_id = valid_airlines.airline_id
+),
 
 -- Clean the values inside each row; origin, destination and transit come from stg__airline_locations
 airline_reviews_with_cleaned_values as (
@@ -46,7 +49,8 @@ airline_reviews_with_cleaned_values as (
         reviews.review
     from reviews_of_valid_airlines as reviews
     left join {{ ref('stg__airline_locations') }} as locations
-        on locations.review_id = reviews.review_id),
+        on reviews.review_id = locations.review_id
+),
 
 -- Delete duplicate reviews
 airline_reviews_unique as (

@@ -7,34 +7,34 @@
 --           recommended boolean -> 0/1 (smallint)
 -- Dropped : route (origin/destination/transit city and airport), aircraft, customer_name, review text
 -- Dates   : date_flown / date_submitted kept as is; NULL date keys are handled in the fact
-With source_airline_reviews  as (
-    Select * 
-    from {{ ref('stg__airline_reviews') }}
+With source_airline_reviews As (
+    Select *
+    From {{ ref('stg__airline_reviews') }}
 ),
 
-cleaned_null_airline_reviews as (
-    Select 
+cleaned_null_airline_reviews As (
+    Select
         review_id,
         airline_id,
         date_flown,
         date_submitted,
         verify,
-        
-        coalesce(seat_type, 'Unknown')         as cabin_name,
-        coalesce(nationality, 'Unknown')       as nationality,
-        coalesce(type_of_traveller, 'Unknown') as traveller_type,
 
-        seat_comfort:: integer           as seat_comfort,
-        cabin_staff_service::integer     as cabin_staff_service,
-        food_and_beverages::integer      as food_and_beverages,
-        inflight_entertainment::integer  as inflight_entertainment,
-        ground_service::integer          as ground_service,
-        wifi_and_connectivity::integer   as wifi_and_connectivity,
-        value_for_money::integer         as value_for_money,
-        recommended::smallint            as recommended
-    
-    from source_airline_reviews
+        coalesce(seat_type, 'Unknown') As cabin_name,
+        coalesce(nationality, 'Unknown') As nationality,
+        coalesce(type_of_traveller, 'Unknown') As traveller_type,
+
+        seat_comfort::integer As seat_comfort,
+        cabin_staff_service::integer As cabin_staff_service,
+        food_and_beverages::integer As food_and_beverages,
+        inflight_entertainment::integer As inflight_entertainment,
+        ground_service::integer As ground_service,
+        wifi_and_connectivity::integer As wifi_and_connectivity,
+        value_for_money::integer As value_for_money,
+        recommended::smallint As recommended
+
+    From source_airline_reviews
 )
 
-Select * 
-from cleaned_null_airline_reviews
+Select *
+From cleaned_null_airline_reviews
