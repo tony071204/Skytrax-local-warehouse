@@ -38,3 +38,18 @@ models:
       +materialized: table
     marts:
       +materialized: table
+    reporting:
+      +materialized: table
+
+# Business rules shared by the rpt_* models that feed the dashboard.
+# Change them here, not inside the SQL, so every report keeps the same definition.
+vars:
+  # Flown dates are mostly missing before 2016 (2014-15), so trends and the data period start here.
+  reporting_first_complete_year: 2016
+  # Driver analysis (rpt_driver_cube): only flights from this year, because ground service and
+  # Wi-Fi are rarely rated before it.
+  driver_min_year: 2018
+  # Driver analysis: keep reviewers whose OTHER five service areas average between these two values,
+  # so each service area is read on its own and not mixed with an overall good or bad experience.
+  driver_others_avg_min: 2.5
+  driver_others_avg_max: 3.5

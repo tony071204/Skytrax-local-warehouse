@@ -1,0 +1,103 @@
+version: 2
+
+# Reporting layer: the tables the Streamlit dashboard reads. Each "cube" stores COUNTS at the finest
+# grain the sidebar filters need (cabin, traveller type, year flown); the dashboard adds the rows
+# that pass the filters and divides. Group definitions live in rpt_base_airline_reviews.
+
+models:
+  - name: rpt_base_airline_reviews
+    description: >
+      One row per review x comparison group it belongs to. Defines the groups (British Airways,
+      European peers, Global leaders, World) once, for every other rpt_ model. Flights from the
+      first trusted year only.
+    columns:
+      - name: comparison_group
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['British Airways', 'European peers', 'Global leaders', 'World']
+      - name: review_id
+        data_tests: [not_null]
+      - name: year_number
+        data_tests: [not_null]
+      - name: cabin_name
+        data_tests: [not_null]
+      - name: traveller_type
+        data_tests: [not_null]
+      - name: recommended
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false
+
+  - name: rpt_recommend_cube
+    description: Review count and recommended count by comparison group, year flown, cabin and traveller type.
+    columns:
+      - name: comparison_group
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['British Airways', 'European peers', 'Global leaders']
+      - name: year_number
+        data_tests: [not_null]
+      - name: cabin_name
+        data_tests: [not_null]
+      - name: traveller_type
+        data_tests: [not_null]
+      - name: reviews
+        data_tests: [not_null]
+      - name: recommended_reviews
+        data_tests: [not_null]
+
+  - name: rpt_service_cube
+    description: Number of ratings and sum of scores by comparison group, year, cabin, traveller type and service area.
+    columns:
+      - name: comparison_group
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['British Airways', 'European peers', 'Global leaders']
+      - name: service_area
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['seat_comfort', 'cabin_staff_service', 'food_and_beverages', 'inflight_entertainment', 'ground_service', 'wifi_and_connectivity']
+      - name: rated_reviews
+        data_tests: [not_null]
+      - name: score_sum
+        data_tests: [not_null]
+
+  - name: rpt_driver_cube
+    description: Review count and recommended count by cabin, traveller type, year, service area and rating (1-5), with the other five areas held at a similar level.
+    columns:
+      - name: service_area
+        data_tests: [not_null]
+      - name: rating
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false
+      - name: reviews
+        data_tests: [not_null]
+      - name: recommended_reviews
+        data_tests: [not_null]
+
+  - name: rpt_airline_groups
+    description: Which airlines make up each comparison group (for the sidebar note).
+    columns:
+      - name: comparison_group
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['British Airways', 'European peers', 'Global leaders']
+      - name: airline_name
+        data_tests: [not_null]
