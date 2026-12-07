@@ -43,6 +43,13 @@ jobs:
         working-directory: skytrax
         run: sqlfluff lint models
 
+      # Does the ERD still match the dbt yml? The "# @dbt: ../../skytrax" line in the
+      # .txt makes qdbd read descriptions, tags and types from the yml files.
+      # --strict turns any drift (a column added or renamed in dbt but not in the ERD) into a failure.
+      # It reads two text files only, so it is fast and runs before the dbt build.
+      - name: Check ERD against dbt (qdbd)
+        run: qdbd check --strict docs/erd/skytrax_design_full.txt
+
       # cd-dbt.yml uploads manifest.json and dev.duckdb after every push to main.
       # Before the first successful run there is nothing to compare with, so
       # the job loads the raw data itself and builds the whole project once.
