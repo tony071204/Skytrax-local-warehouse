@@ -9,7 +9,7 @@
 select
     r.review_id,
 
-    case when r.date_flown     is null then -1 else flown.date_key     end as date_flown_key,
+    case when r.date_flown is null then -1 else flown.date_key end as date_flown_key,
     case when r.date_submitted is null then -1 else submitted.date_key end as date_submitted_key,
     airline.airline_key,
     cabin.cabin_key,
@@ -18,21 +18,21 @@ select
 
     r.verify,
 
-    cast(r.seat_comfort           as double)   as seat_comfort,
-    cast(r.cabin_staff_service    as double)   as cabin_staff_service,
-    cast(r.food_and_beverages     as double)   as food_and_beverages,
-    cast(r.inflight_entertainment as double)   as inflight_entertainment,
-    cast(r.ground_service         as double)   as ground_service,
-    cast(r.wifi_and_connectivity  as double)   as wifi_and_connectivity,
-    cast(r.value_for_money        as double)   as value_for_money,
+    cast(r.seat_comfort as double) as seat_comfort,
+    cast(r.cabin_staff_service as double) as cabin_staff_service,
+    cast(r.food_and_beverages as double) as food_and_beverages,
+    cast(r.inflight_entertainment as double) as inflight_entertainment,
+    cast(r.ground_service as double) as ground_service,
+    cast(r.wifi_and_connectivity as double) as wifi_and_connectivity,
+    cast(r.value_for_money as double) as value_for_money,
 
-    cast(r.recommended as smallint)            as recommended,
-    cast(1 as smallint)                        as review_count
+    cast(r.recommended as smallint) as recommended,
+    cast(1 as smallint) as review_count
 
 from {{ ref('int__airline_reviews') }} as r
-left join {{ ref('dim_date') }}          as flown     on flown.full_date     = r.date_flown
-left join {{ ref('dim_date') }}          as submitted on submitted.full_date = r.date_submitted
-left join {{ ref('dim_airline') }}       as airline   on airline.airline_id  = r.airline_id
-left join {{ ref('dim_cabin') }}         as cabin     on cabin.cabin_name    = r.cabin_name
-left join {{ ref('dim_traveller_type') }} as traveller on traveller.traveller_type = r.traveller_type
-left join {{ ref('dim_country') }}       as country   on country.country_name = r.nationality
+left join {{ ref('dim_date') }} as flown on r.date_flown = flown.full_date
+left join {{ ref('dim_date') }} as submitted on r.date_submitted = submitted.full_date
+left join {{ ref('dim_airline') }} as airline on r.airline_id = airline.airline_id
+left join {{ ref('dim_cabin') }} as cabin on r.cabin_name = cabin.cabin_name
+left join {{ ref('dim_traveller_type') }} as traveller on r.traveller_type = traveller.traveller_type
+left join {{ ref('dim_country') }} as country on r.nationality = country.country_name

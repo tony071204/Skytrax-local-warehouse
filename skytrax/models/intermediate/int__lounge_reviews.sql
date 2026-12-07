@@ -20,19 +20,19 @@ cleaned_lounge_reviews as (
         date_submitted,
         verify,
 
-        coalesce(lounge_name, 'Unknown')    as lounge_name,
-        coalesce(airport_name, 'Unknown')   as airport_name,
+        coalesce(lounge_name, 'Unknown') as lounge_name,
+        coalesce(airport_name, 'Unknown') as airport_name,
         coalesce(type_of_lounge, 'Unknown') as type_of_lounge,
         coalesce(type_of_traveller, 'Unknown') as traveller_type,
-        coalesce(nationality, 'Unknown')    as nationality,
+        coalesce(nationality, 'Unknown') as nationality,
 
-        comfort::integer           as comfort,
-        cleanliness::integer       as cleanliness,
+        comfort::integer as comfort,
+        cleanliness::integer as cleanliness,
         bar_and_beverages::integer as bar_and_beverages,
-        catering::integer          as catering,
-        washrooms::integer         as washrooms,
+        catering::integer as catering,
+        washrooms::integer as washrooms,
         wifi_connectivity::integer as wifi_connectivity,
-        staff_service::integer     as staff_service,
+        staff_service::integer as staff_service,
 
         recommended::smallint as recommended
     from source_lounge_reviews

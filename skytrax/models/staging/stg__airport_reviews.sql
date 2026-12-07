@@ -6,7 +6,7 @@ with valid_airports as (
 reviews_of_valid_airports as (
     select raw_reviews.*
     from {{ source('raw', 'raw_airport_reviews') }} as raw_reviews
-    join valid_airports
+    inner join valid_airports
         on raw_reviews.airport_id = valid_airports.airport_id
 ),
 

@@ -11,15 +11,15 @@ with calendar as (
 
 unknown_date as (
     select
-        -1                              as date_key,
-        cast(null as date)              as full_date,
-        cast(null as smallint)          as day_of_month,
-        cast(null as smallint)          as month_number,
-        'Unknown'                       as month_name,
-        cast(null as smallint)          as quarter_number,
-        cast(null as smallint)          as year_number,
-        'Unknown'                       as year_month,
-        'Unknown'                       as year_quarter
+        -1 as date_key,
+        cast(null as date) as full_date,
+        cast(null as smallint) as day_of_month,
+        cast(null as smallint) as month_number,
+        'Unknown' as month_name,
+        cast(null as smallint) as quarter_number,
+        cast(null as smallint) as year_number,
+        'Unknown' as year_month,
+        'Unknown' as year_quarter
 )
 
 select * from calendar
