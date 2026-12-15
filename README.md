@@ -3,9 +3,9 @@
 ![Skytrax airline rating](https://s28477.pcdn.co/wp-content/uploads/2025/06/Starlux_5Star_1.jpg)
 <sub>Image: Skytrax (skytraxratings.com)</sub>
 
-A local data warehouse built from ~200k airline, airport, lounge and seat reviews from Skytrax. Raw CSVs are loaded into **DuckDB**, cleaned and modelled into **star schemas** with **dbt**, and prepared for analysis. It runs on one laptop, with no cloud account.
+A local data warehouse built from ~200k airline, airport, lounge and seat reviews from Skytrax. Raw CSVs are loaded into **DuckDB**, cleaned and modelled into **star schemas** with **dbt**, then analysed in a **Streamlit dashboard**. It runs on one laptop, with no cloud account.
 
-**[Interactive ERD](https://tony071204.github.io/Skytrax-local-warehouse/)** | [EDA findings](docs/eda/README.md)
+**[Interactive ERD](https://tony071204.github.io/Skytrax-local-warehouse/)** | [EDA findings](docs/eda/README.md) | [Insights](docs/insights.md) | [British Airways report (PDF)](docs/british-airways-report.pdf) | [Dashboard](dashboard/)
 
 **Contents:** [1. Description](#1-description) | [2. Ingestion](#2-ingestion) | [3. Modelling](#3-modelling) | [4. Analysis](#4-analysis)
 
@@ -65,10 +65,18 @@ So this project plays the role of an **analytics engineer at an airline**:
         │ dim_date  dim_airline  dim_cabin  dim_country    │
         │ dim_traveller_type  dim_aircraft  dim_airport    │
         │ dim_airport_experience  dim_lounge               │
-        └──────────────────────────────────────────────────┘
-                                  │
+        └─────────────────────────┬────────────────────────┘
+                                  │ dbt reporting: count cubes for the dashboard
                                   ▼
-                         Analysis  (in progress)
+        ┌──────────────────────────────────────────────────┐
+        │ REPORTING  /  rpt_*                              │
+        │ rpt_base_airline_reviews   rpt_recommend_cube    │
+        │ rpt_service_cube   rpt_driver_cube               │
+        │ rpt_airline_groups                               │
+        └─────────────────────────┬────────────────────────┘
+                                  │ SQL queries in dashboard/queries/
+                                  ▼
+                       Streamlit dashboard + insights
 ```
 
 Everything from Bronze to Gold lives in one DuckDB file, `database/dev.duckdb`.
@@ -79,7 +87,9 @@ Everything from Bronze to Gold lives in one DuckDB file, `database/dev.duckdb`.
 | Staging | `skytrax/models/staging/` | Clean each table: remove junk and duplicates, fix text and dates (Silver). |
 | Intermediate | `skytrax/models/intermediate/` | Prepare for modelling: fill missing labels, set data types (Silver). |
 | Marts | `skytrax/models/marts/` | Build dimensions and facts, the star schema (Gold). |
-| Analysis | | Answer business questions from the Gold layer. |
+| Reporting | `skytrax/models/reporting/` | Pre-count the Gold data into small `rpt_*` tables that the dashboard reads. |
+| Dashboard | `dashboard/` | Streamlit app with filters. Its numbers come from SQL queries. |
+| Analysis | `docs/` | Findings and the British Airways report. See [4. Analysis](#4-analysis). |
 
 ### Tech stack
 
@@ -91,6 +101,7 @@ In the order data moves through the project:
 | Storage | DuckDB (local, single file) |
 | Transformation, tests | dbt Core + dbt-duckdb |
 | Lookup data | dbt seeds |
+| Dashboard | Streamlit + Plotly, reading DuckDB read-only |
 | ERD | [qdbd](https://qdbd.dev), published with GitHub Pages |
 
 ### Quickstart
@@ -115,6 +126,10 @@ python scripts/ingest_raw.py
 cd skytrax
 dbt seed
 dbt build
+
+# 5. (Optional) Open the dashboard (its packages are already in requirements.txt)
+cd ../dashboard
+streamlit run app.py
 ```
 
 <!-- TODO: replace step 2 with one command (a small script) so it is not repeated 6 times -->
@@ -129,11 +144,16 @@ skytrax/
     staging/        stg__*  cleaning
     intermediate/   int__*  preparation
     marts/          dim_* and fct_*  star schemas
+    reporting/      rpt_*  count cubes for the dashboard
   seeds/            countries, iata_airports, airline_attributes
   macros/           date dimension generator
+dashboard/          Streamlit app (queries/ holds the SQL measures)
 docs/
   eda/              what we found in the raw data
   erd/              interactive ERD source (published to GitHub Pages)
+  insights.md       the main findings, with charts
+  british-airways-report.pdf   deep-dive report
+  images/           screenshots used in the README and insights
 notebook/           EDA notebooks
 tests/              tests for the ingest script
 ```
@@ -249,4 +269,47 @@ ORDER BY reviews DESC;
 
 ## 4. Analysis
 
-In progress.
+**Question.** Passengers who review British Airways (BA) recommend it far less often than passengers of the best airlines. Why, and what should BA fix first?
+
+The analysis compares BA with two groups, using flights from 2023 onwards:
+
+- **European peers**: Aer Lingus, Air France, Finnair, Iberia, KLM, Lufthansa, Swiss, Virgin Atlantic.
+- **Global leaders**: Qatar Airways, Singapore Airlines, Cathay Pacific.
+
+"Recommend rate" is the share of reviewers who say they would recommend the airline. Skytrax reviewers choose to write, so the results show where to look, not exact truth.
+
+### Insight 1. BA is level with its European peers, and 31 points behind the leaders
+
+![Recommend rate: BA vs European peers vs Global leaders](docs/images/insight_1_position.png)
+
+28% of BA reviewers would recommend it, against 59% for the global leaders and 25% for European peers. The 31-point gap to the leaders is about 13 times the sampling margin of error, so it is not noise. The gap to the peers (2.6 points) is within noise. This is a problem of the traditional European group, not of BA alone.
+
+### Insight 2. The gap is in every cabin, and it is not caused by who flies BA
+
+![Recommend rate by cabin](docs/images/insight_2_cabins.png)
+
+BA trails the leaders by 34 points in Economy, 38 in Premium Economy and 27 in Business. If the leaders had BA's mix of cabins, their rate would be 59.5% instead of 59.1%, so the mix explains none of the gap.
+
+### Insight 3. Ground service decides whether passengers say yes; entertainment barely does
+
+![Which service area decides the recommendation](docs/images/insight_3_drivers.png)
+
+Among passengers who rate their other service areas at a similar level, those who give ground service 1 star recommend the airline 4% of the time, and those who give 5 stars, 78%. For in-flight entertainment the change is only 31% to 38%. A regression on 26,646 reviews agrees: ground service explains about **46%** of BA's gap, food and drink 20%, and entertainment 0%, even though entertainment has one of the largest star gaps.
+
+### Insight 4. The ground-service gap is system-wide
+
+![BA vs leaders on each service area](docs/images/insight_4_services.png)
+
+BA scores 2.35 stars on ground service, against 3.49 for the leaders. The gap is about one star or more in every cabin and every traveller type with enough reviews, so a fix aimed at one passenger group would miss most of the problem. Use the Cabin and Traveller filters in the dashboard to check each cut.
+
+### What to do about it
+
+1. **Investigate ground service first, using BA's own operational data** (baggage, check-in and boarding, punctuality, connections). Reviews show *what* passengers dislike, not *why*. If BA closed half the gap, the recommend rate could rise by about 7 points at most.
+2. **Review food and drink**, including lounge catering (about 3 points at most).
+3. **Do not fund in-flight entertainment to raise recommendations.**
+
+These are upper bounds, not forecasts. See the full reasoning, tables and limits:
+
+- [`docs/insights.md`](docs/insights.md): the findings in more detail, with caveats and where to see each one in the dashboard.
+- [`docs/british-airways-report.pdf`](docs/british-airways-report.pdf): the deep-dive report with the decisions for leadership.
+- [`dashboard/`](dashboard/): the Streamlit app to explore the numbers with your own filters.

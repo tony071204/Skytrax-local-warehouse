@@ -1,0 +1,17 @@
+# Streamlit settings for the dashboard (read when the server starts).
+
+[theme]
+# Always light: the page paints its own dark-blue background and white cards, so the popup and
+# every default widget must not follow the viewer's dark-mode setting.
+base = "light"
+primaryColor = "#075AAA"
+textColor = "#111827"
+
+[theme.sidebar]
+# The filter bar is dark navy; its widgets take their colours from here.
+backgroundColor = "#04142F"
+secondaryBackgroundColor = "#0A2347"
+textColor = "#DCE8F8"
+
+[browser]
+gatherUsageStats = false
