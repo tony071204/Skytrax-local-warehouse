@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: rpt_driver_cube
+    description: Review count and recommended count by cabin, traveller type, year, service area and rating (1-5), with the other five areas held at a similar level.
+    columns:
+      - name: service_area
+        data_tests: [not_null]
+      - name: rating
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false
+      - name: reviews
+        data_tests: [not_null]
+      - name: recommended_reviews
+        data_tests: [not_null]

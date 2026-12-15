@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: rpt_service_cube
+    description: Number of ratings and sum of scores by comparison group, year, cabin, traveller type and service area.
+    columns:
+      - name: comparison_group
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['British Airways', 'European peers', 'Global leaders']
+      - name: service_area
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['seat_comfort', 'cabin_staff_service', 'food_and_beverages', 'inflight_entertainment', 'ground_service', 'wifi_and_connectivity']
+      - name: rated_reviews
+        data_tests: [not_null]
+      - name: score_sum
+        data_tests: [not_null]

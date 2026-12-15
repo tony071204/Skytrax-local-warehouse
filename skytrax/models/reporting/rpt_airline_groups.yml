@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: rpt_airline_groups
+    description: Which airlines make up each comparison group (for the sidebar note).
+    columns:
+      - name: comparison_group
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['British Airways', 'European peers', 'Global leaders']
+      - name: airline_name
+        data_tests: [not_null]
