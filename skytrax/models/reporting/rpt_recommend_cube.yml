@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: rpt_recommend_cube
+    description: Review count and recommended count by comparison group, year flown, cabin and traveller type.
+    columns:
+      - name: comparison_group
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['British Airways', 'European peers', 'Global leaders']
+      - name: year_number
+        data_tests: [not_null]
+      - name: cabin_name
+        data_tests: [not_null]
+      - name: traveller_type
+        data_tests: [not_null]
+      - name: reviews
+        data_tests: [not_null]
+      - name: recommended_reviews
+        data_tests: [not_null]

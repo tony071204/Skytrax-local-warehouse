@@ -1,0 +1,34 @@
+version: 2
+
+# Reporting layer: the tables the Streamlit dashboard reads. Each "cube" stores COUNTS at the finest
+# grain the sidebar filters need (cabin, traveller type, year flown); the dashboard adds the rows
+# that pass the filters and divides. Group definitions live in rpt_base_airline_reviews.
+
+models:
+  - name: rpt_base_airline_reviews
+    description: >
+      One row per review x comparison group it belongs to. Defines the groups (British Airways,
+      European peers, Global leaders, World) once, for every other rpt_ model. Flights from the
+      first trusted year only.
+    columns:
+      - name: comparison_group
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['British Airways', 'European peers', 'Global leaders', 'World']
+      - name: review_id
+        data_tests: [not_null]
+      - name: year_number
+        data_tests: [not_null]
+      - name: cabin_name
+        data_tests: [not_null]
+      - name: traveller_type
+        data_tests: [not_null]
+      - name: recommended
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false
