@@ -280,25 +280,26 @@ The analysis compares BA with two groups, using flights from 2023 onwards:
 
 ### Insight 1. BA is level with its European peers, and 31 points behind the leaders
 
-![Recommend rate: BA vs European peers vs Global leaders](docs/images/insight_1_position.png)
+<img width="941" height="471" alt="image" src="https://github.com/user-attachments/assets/2247df09-f94a-4251-9b37-09c9cc589c93" />
+
 
 28% of BA reviewers would recommend it, against 59% for the global leaders and 25% for European peers. The 31-point gap to the leaders is about 13 times the sampling margin of error, so it is not noise. The gap to the peers (2.6 points) is within noise. This is a problem of the traditional European group, not of BA alone.
 
 ### Insight 2. The gap is in every cabin, and it is not caused by who flies BA
 
-![Recommend rate by cabin](docs/images/insight_2_cabins.png)
+<img width="937" height="376" alt="image" src="https://github.com/user-attachments/assets/00fbcdd9-da63-4441-974d-8fa12cf2113d" />
 
 BA trails the leaders by 34 points in Economy, 38 in Premium Economy and 27 in Business. If the leaders had BA's mix of cabins, their rate would be 59.5% instead of 59.1%, so the mix explains none of the gap.
 
 ### Insight 3. Ground service decides whether passengers say yes; entertainment barely does
 
-![Which service area decides the recommendation](docs/images/insight_3_drivers.png)
+<img width="933" height="388" alt="image" src="https://github.com/user-attachments/assets/ba6f6f13-1bde-49ac-8161-6a7a927c775d" />
 
 Among passengers who rate their other service areas at a similar level, those who give ground service 1 star recommend the airline 4% of the time, and those who give 5 stars, 78%. For in-flight entertainment the change is only 31% to 38%. A regression on 26,646 reviews agrees: ground service explains about **46%** of BA's gap, food and drink 20%, and entertainment 0%, even though entertainment has one of the largest star gaps.
 
 ### Insight 4. The ground-service gap is system-wide
 
-![BA vs leaders on each service area](docs/images/insight_4_services.png)
+<img width="735" height="389" alt="image" src="https://github.com/user-attachments/assets/7d0af897-27ec-4f5c-b108-e30286a127a6" />
 
 BA scores 2.35 stars on ground service, against 3.49 for the leaders. The gap is about one star or more in every cabin and every traveller type with enough reviews, so a fix aimed at one passenger group would miss most of the problem. Use the Cabin and Traveller filters in the dashboard to check each cut.
 
